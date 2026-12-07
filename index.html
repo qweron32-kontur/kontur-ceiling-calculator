@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор Kontur Ceiling</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  padding:10px;
+  font-family:Arial,sans-serif;
+  color:#fff;
+  background:transparent;
+}
+
+.calc {
+  max-width:650px;
+  margin:auto;
+  padding:28px;
+  background:#3294ff;
+  border-radius:20px;
+}
+
+h2 {
+  font-size:27px;
+  margin:0 0 24px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.field {
+  margin-bottom:17px;
+  min-width:0;
+}
+
+label {
+  display:block;
+  font-size:14px;
+  margin-bottom:8px;
+}
+
+input[type="number"] {
+  width:100%;
+  height:48px;
+  border:0;
+  border-radius:8px;
+  padding:0 13px;
+  font-size:17px;
+  color:#222;
+  background:#fff;
+}
+
+input:focus {
+  outline:2px solid #174d91;
+}
+
+.option {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:18px 0;
+  cursor:pointer;
+}
+
+.option input {
+  width:19px;
+  height:19px;
+}
+
+.line {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:13px 0;
+  border-bottom:1px solid #ffffff55;
+  font-size:14px;
+}
+
+.line strong {
+  white-space:nowrap;
+}
+
+.total {
+  margin-top:23px;
+  padding-top:20px;
+  border-top:2px solid #ffffff77;
+}
+
+.price {
+  font-size:36px;
+  font-weight:bold;
+  margin-top:8px;
+}
+
+.note {
+  font-size:12px;
+  margin-top:12px;
+  opacity:.85;
+}
+
+.measure-button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  min-height:58px;
+  margin-top:25px;
+  padding:15px 20px;
+  border:2px solid #fff;
+  border-radius:10px;
+  color:#3294ff;
+  background:#fff;
+  text-decoration:none;
+  font-size:15px;
+  font-weight:700;
+  text-align:center;
+  transition:all .2s ease;
+}
+
+.measure-button:hover {
+  background:#eaf4ff;
+  transform:translateY(-2px);
+}
+
+.measure-button span {
+  font-size:22px;
+}
+
+[hidden] {
+  display:none!important;
+}
+
+@media(max-width:480px) {
+  .calc { padding:21px 16px; }
+  h2 { font-size:23px; }
+  .line { font-size:12px; }
+  .price { font-size:29px; }
+  .measure-button { font-size:13px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calc" id="calculator">
+
+<h2>Калькулятор стоимости</h2>
+
+<div class="grid">
+  <div class="field">
+    <label for="length">Длина комнаты, м</label>
+    <input id="length" type="number"
+      min="0" step="1" placeholder="">
+  </div>
+
+  <div class="field">
+    <label for="width">Ширина комнаты, м</label>
+    <input id="width" type="number"
+      min="0" step="1" placeholder="">
+  </div>
+</div>
+
+<div class="field">
+  <label for="lights">Количество точек света, шт.</label>
+  <input id="lights" type="number"
+    min="0" step="1" placeholder="">
+</div>
+
+<div class="field">
+  <label for="pipes">Обвод труб, шт.</label>
+  <input id="pipes" type="number"
+    min="0" step="1" placeholder="">
+</div>
+
+<label class="option">
+  <input id="insert" type="checkbox">
+  Декоративная вставка-заглушка по периметру
+</label>
+
+<div class="line">
+  <span>Профиль · 150 ₽/м.п.</span>
+  <strong id="r1">0 ₽</strong>
+</div>
+
+<div class="line">
+  <span>Площадь · 550 ₽/м²</span>
+  <strong id="r2">0 ₽</strong>
+</div>
+
+<div class="line">
+  <span>Точки света · 500 ₽/шт.</span>
+  <strong id="r3">0 ₽</strong>
+</div>
+
+<div class="line">
+  <span>Обвод труб · 300 ₽/шт.</span>
+  <strong id="r4">0 ₽</strong>
+</div>
+
+<div class="line" id="insertRow" hidden>
+  <span>Вставка · 150 ₽/м.п.</span>
+  <strong id="r5">0 ₽</strong>
+</div>
+
+<div class="total">
+  <div>ИТОГОВАЯ СТОИМОСТЬ</div>
+
+  <div class="price" id="total">0 ₽</div>
+
+  <div class="note">
+    Предварительный расчёт стоимости.
+  </div>
+
+  <a
+    class="measure-button"
+    href="https://kontur-ceiling.tilda.ws/#rec2772585903"
+  >
+    ОСТАВИТЬ ЗАЯВКУ НА ЗАМЕР
+    <span>→</span>
+  </a>
+</div>
+
+</div>
+
+<script>
+(function() {
+  const $ = id => document.getElementById(id);
+
+  const num = id =>
+    Math.max(0, Number($(id).value) || 0);
+
+  const rub = n =>
+    Math.round(n).toLocaleString('ru-RU') + ' ₽';
+
+  function calculate() {
+    const length = num('length');
+    const width = num('width');
+
+    const lights = Math.floor(num('lights'));
+    const pipes = Math.floor(num('pipes'));
+
+    const perimeter = 2 * (length + width);
+
+    const profile = perimeter * 150;
+    const area = length * width * 550;
+    const lightCost = lights * 500;
+    const pipeCost = pipes * 300;
+
+    const insertCost =
+      $('insert').checked ? perimeter * 150 : 0;
+
+    $('r1').textContent = rub(profile);
+    $('r2').textContent = rub(area);
+    $('r3').textContent = rub(lightCost);
+    $('r4').textContent = rub(pipeCost);
+    $('r5').textContent = rub(insertCost);
+
+    $('insertRow').hidden = !$('insert').checked;
+
+    $('total').textContent = rub(
+      profile + area + lightCost +
+      pipeCost + insertCost
+    );
+  }
+
+  $('calculator').addEventListener('input', calculate);
+  $('calculator').addEventListener('change', calculate);
+
+  calculate();
+})();
+</script>
+
+</body>
+</html>
